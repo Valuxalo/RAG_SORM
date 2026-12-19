@@ -1,5 +1,6 @@
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.runnables import RunnableConfig
+from langfuse import propagate_attributes
 from langgraph.graph import END, START, MessagesState, StateGraph
 
 from rag_sorm.config import settings
@@ -10,6 +11,23 @@ from rag_sorm.retrieval.query_rewriter import build_search_query
 from rag_sorm.retrieval.reranker import Reranker
 from rag_sorm.retrieval.search import search_chunks
 
+import uuid
+import re
+
+def extract_order_number(question: str) -> int | None:
+    m = (
+        re.search(r"приказ\w*\s*(?:№|N)?\s*(\d+)", question, re.I)
+        or re.search(r"(\d+)\s*-?\s*(?:м|го|й)?\s*приказ", question, re.I)
+    )
+    return int(m.group(1)) if m else None
+
+def build_context(chunks):
+    parts = []
+    for n, c in enumerate(chunks, 1):
+        m = c["meta"]
+        head = f"[{n}] {m['title']}, {m.get('section') or 'основной текст'}, п. {', '.join(m['points'])}"
+        parts.append(f"{head}\n{c['text']}")
+    return "\n\n".join(parts)
 
 def build_rag_graph(checkpointer):
 
@@ -41,6 +59,13 @@ def build_rag_graph(checkpointer):
             else:
                 continue
 
+            content = str(message.content).strip()
+            if not content:
+                continue
+
+            if role == "assistant" and "ответ не найден" in content:
+                continue
+            
             history.append(
                 {
                     "role": role,
@@ -62,7 +87,8 @@ def build_rag_graph(checkpointer):
                 "history": history,
             },
         ) as trace:
-            with langfuse.propagate_attributes(
+            with propagate_attributes(
+                user_id="vvk",
                 session_id=thread_id,
                 trace_name="SORM RAG",
                 metadata={
@@ -113,7 +139,9 @@ def build_rag_graph(checkpointer):
                 # ==================================
                 # 3. RETRIEVAL
                 # ==================================
-
+                order_number = extract_order_number(question)
+                document_id = f"prikaz_{order_number}" if order_number else None
+                
                 with langfuse.start_as_current_observation(
                     as_type="retriever",
                     name="qdrant-retrieval",
@@ -125,6 +153,7 @@ def build_rag_graph(checkpointer):
                     chunks = search_chunks(
                         question=search_query,
                         top_k=settings.retrieval_top_k,
+                        document_id=document_id,
                     )
 
                     retrieval_span.update(
@@ -149,9 +178,13 @@ def build_rag_graph(checkpointer):
                     ranked_chunks = reranker.rerank(
                         query=search_query,
                         chunks=chunks,
-                        top_k=settings.final_top_k,
+                        top_k=settings.reranker_top_k,
                     )
 
+                    for c in ranked_chunks:
+                        print("-----\n", c)
+
+                    print("SEARCH QUERY:", search_query)
                     rerank_span.update(
                         output={
                             "chunks_count": len(ranked_chunks),
@@ -188,6 +221,13 @@ def build_rag_graph(checkpointer):
                             "answer": response,
                         }
                     )
+                used = sorted({int(n) for n in re.findall(r"\[(\d+)\]", response)})
+                lines = []
+                for n in used:
+                    if 1 <= n <= len(ranked_chunks):
+                        m = ranked_chunks[n - 1]["meta"]
+                        lines.append(f"[{n}] {m['title']}, {m.get('section') or 'основной текст'}, п. {', '.join(m['points'])}")
+                answer = response + "\n\nИсточники:\n" + "\n".join(lines)
 
                 # ==================================
                 # 6. PIPELINE RESULT
@@ -195,7 +235,7 @@ def build_rag_graph(checkpointer):
 
                 trace.update(
                     output={
-                        "answer": response,
+                        "answer": answer,
                         "retrieved_chunks": len(chunks),
                         "reranked_chunks": len(ranked_chunks),
                     }
@@ -211,3 +251,27 @@ def build_rag_graph(checkpointer):
     builder.add_edge("rag", END)
 
     return builder.compile(checkpointer=checkpointer)
+
+
+if __name__ == "__main__":
+    # импорт внутри блока: он нужен только при прямом запуске
+    from rag_sorm.memory.checkpointer import create_checkpointer
+
+    thread_id = str(uuid.uuid4())
+    config = {"configurable": {"thread_id": thread_id}}
+
+    with create_checkpointer() as checkpointer:
+        graph = build_rag_graph(checkpointer)
+
+        while True:
+            question = input("Вопрос: ")
+            if question.lower() in {"exit", "выход"}:
+                break
+            if not question:
+                continue
+
+            result = graph.invoke(
+                {"messages": [HumanMessage(content=question)]},
+                config=config,
+            )
+            print("Ответ:", result["messages"][-1].content)

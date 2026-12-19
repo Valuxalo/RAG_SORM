@@ -1,7 +1,11 @@
 import os
 from pathlib import Path
+from dotenv import load_dotenv
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+load_dotenv()
+
 
 QDRANT_URL = os.getenv("QDRANT_URL")
 QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
@@ -19,9 +23,6 @@ class Settings(BaseSettings):
     # Путь к папке с исходными документами
     documents_dir: Path = PROJECT_ROOT / "data" / "raw"
     qdrant_path: Path = PROJECT_ROOT / "data" / "qdrant"
-    # Qdrant
-    #     qdrant_url: str
-    #     qdrant_api_key: str
     collection_name: str = "sorm_orders"
 
     # Embeddings
@@ -36,7 +37,7 @@ class Settings(BaseSettings):
     # Reranker
     reranker_model: str = "BAAI/bge-reranker-v2-m3"
     reranker_top_k: int = 5
-
+    retrieval_top_k: int = 20
     memory_window: int = 10
 
 

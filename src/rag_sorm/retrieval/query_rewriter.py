@@ -6,6 +6,6 @@ def build_search_query(
     if not history:
         return question
 
-    history_text = "\n".join(message["content"] for message in history[-4:])
-
-    return f"{history_text}\n{question}"
+    user_msgs = [m["content"] for m in history if m["role"] == "user"][-2:]
+    
+    return "\n".join(user_msgs + [question])

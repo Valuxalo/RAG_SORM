@@ -15,7 +15,7 @@ def ingest_documents(
     start_time = perf_counter()
 
     client = get_qdrant_client()
-    create_collection()
+    create_collection(client)
     # 1. Загрузка документов
     documents = load_documents(directory)
 
@@ -32,9 +32,11 @@ def ingest_documents(
         points = parse_points(text)
 
         number, extension = filename.rsplit(".", maxsplit=1)
+        # number = Path(filename).stem.strip()
 
         doc_meta = {
             "title": f"Приказ № {number}",
+            "order_number": int(number),
             "document_id": f"prikaz_{number}",
             "source": filename,
         }
@@ -49,11 +51,14 @@ def ingest_documents(
         all_chunks.extend(chunks)
 
     # 3. Индексация в Qdrant
-    index_chunks(all_chunks)
+    indexed_count = index_chunks(all_chunks, client)
+
     elapsed = perf_counter() - start_time
     print(f"Время создания коллекции: {elapsed:.4f} сек.")
 
     return {
         "documents_count": len(documents),
         "chunks_count": len(all_chunks),
+        "indexed_count": indexed_count,
+        "elapsed_seconds": elapsed,
     }

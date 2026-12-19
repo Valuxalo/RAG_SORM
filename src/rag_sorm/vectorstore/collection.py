@@ -5,9 +5,8 @@ from rag_sorm.embeddings.model import get_embedding_dimension
 from rag_sorm.vectorstore.client import get_qdrant_client
 
 
-def create_collection():
+def create_collection(client):
     dim = get_embedding_dimension()
-    client = get_qdrant_client()
 
     if client.collection_exists(settings.collection_name):
         print(f"Коллекция {settings.collection_name} уже существует.")
