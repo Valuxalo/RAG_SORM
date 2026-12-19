@@ -1,6 +1,5 @@
-from vectorstore.client import get_qdrant_client
 from config import settings
-
+from vectorstore.client import get_qdrant_client
 
 client = get_qdrant_client()
 
@@ -12,10 +11,12 @@ records, _ = client.scroll(
 )
 
 for record in records:
-    print({
-        "id": record.id,
-        "document_id": record.payload.get("document_id"),
-        "title": record.payload.get("title"),
-        "section": record.payload.get("section"),
-        "text": record.payload.get("text", "")[:150],
-    })
+    print(
+        {
+            "id": record.id,
+            "document_id": record.payload.get("document_id"),
+            "title": record.payload.get("title"),
+            "section": record.payload.get("section"),
+            "text": record.payload.get("text", "")[:150],
+        }
+    )

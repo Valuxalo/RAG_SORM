@@ -3,13 +3,13 @@ from contextlib import contextmanager
 
 from langchain_core.messages import HumanMessage
 from langgraph.graph import CompiledStateGraph
+
 from rag_sorm.memory.checkpointer import create_checkpointer
 from rag_sorm.rag.pipeline import build_rag_graph
 
 
 @contextmanager
 def create_rag_graph() -> Iterator[CompiledStateGraph]:
-
     with create_checkpointer() as checkpointer:
         graph = build_rag_graph(checkpointer)
 
@@ -21,7 +21,6 @@ def run_chat(
     thread_id: str,
     question: str,
 ) -> str:
-
     config = {
         "configurable": {
             "thread_id": thread_id,
@@ -40,7 +39,6 @@ def get_chat_history(
     graph: CompiledStateGraph,
     thread_id: str,
 ) -> list:
-
     config = {
         "configurable": {
             "thread_id": thread_id,

@@ -1,23 +1,16 @@
 import torch
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from rag_sorm.config import settings
 
 
 class Reranker:
-
     def __init__(self):
-        self.device = torch.device(
-            "cuda" if torch.cuda.is_available() else "cpu"
-        )
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-        self.tokenizer = AutoTokenizer.from_pretrained(
-            settings.reranker_model
-        )
+        self.tokenizer = AutoTokenizer.from_pretrained(settings.reranker_model)
 
-        self.model = AutoModelForSequenceClassification.from_pretrained(
-            settings.reranker_model
-        ).to(self.device)
+        self.model = AutoModelForSequenceClassification.from_pretrained(settings.reranker_model).to(self.device)
 
         self.model.eval()
 
@@ -25,22 +18,18 @@ class Reranker:
         self,
         query: str,
         chunks: list[dict],
-        top_k: int=5,
+        top_k: int = 5,
         batch_size: int = 8,
     ) -> list[dict]:
-
         if not chunks:
             return []
 
-        pairs = [
-            (query, chunk["text"])
-            for chunk in chunks
-        ]
+        pairs = [(query, chunk["text"]) for chunk in chunks]
 
         scores = []
 
         for i in range(0, len(pairs), batch_size):
-            batch = pairs[i:i + batch_size]
+            batch = pairs[i : i + batch_size]
 
             inputs = self.tokenizer(
                 batch,
@@ -52,9 +41,7 @@ class Reranker:
 
             with torch.inference_mode():
                 outputs = self.model(**inputs)
-                batch_scores = torch.sigmoid(
-                    outputs.logits.view(-1)
-                )
+                batch_scores = torch.sigmoid(outputs.logits.view(-1))
 
             scores.extend(batch_scores.cpu().tolist())
 

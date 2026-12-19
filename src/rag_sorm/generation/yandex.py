@@ -1,7 +1,8 @@
-from rag_sorm.config import YANDEX_FOLDER_ID, YANDEX_API_KEY, YANDEX_URL
+import requests
+
+from rag_sorm.config import YANDEX_API_KEY, YANDEX_FOLDER_ID, YANDEX_URL
 from rag_sorm.generation.prompts import SYSTEM_PROMPT
 from rag_sorm.retrieval.context import build_context
-import requests
 
 
 def ask_yandexgpt(
@@ -12,7 +13,6 @@ def ask_yandexgpt(
     temperature: float = 0.1,
     max_tokens: int = 1500,
 ) -> str:
-
     context = build_context(chunks)
 
     messages = [
@@ -25,21 +25,22 @@ def ask_yandexgpt(
     # Добавляем историю диалога
     if history:
         for message in history:
-            messages.append({
-                "role": message["role"],
-                "text": message["content"],
-            })
+            messages.append(
+                {
+                    "role": message["role"],
+                    "text": message["content"],
+                }
+            )
 
     # Текущий вопрос и найденные фрагменты
-    user_prompt = (
-        f"Фрагменты документов:\n\n{context}\n\n"
-        f"Вопрос: {question}"
-    )
+    user_prompt = f"Фрагменты документов:\n\n{context}\n\n" f"Вопрос: {question}"
 
-    messages.append({
-        "role": "user",
-        "text": user_prompt,
-    })
+    messages.append(
+        {
+            "role": "user",
+            "text": user_prompt,
+        }
+    )
     # for i, message in enumerate(messages):
     #     text = message.get("text")
 
@@ -53,10 +54,7 @@ def ask_yandexgpt(
     #     if not isinstance(text, str) or not text.strip():
     #         raise ValueError(f"Пустое сообщение: index={i}, role={message.get('role')}")
     body = {
-        "modelUri": (
-            f"gpt://{YANDEX_FOLDER_ID}/"
-            f"{model_name}/latest"
-        ),
+        "modelUri": (f"gpt://{YANDEX_FOLDER_ID}/" f"{model_name}/latest"),
         "completionOptions": {
             "stream": False,
             "temperature": temperature,
@@ -84,4 +82,3 @@ def ask_yandexgpt(
     response.raise_for_status()
 
     return response.json()["result"]["alternatives"][0]["message"]["text"]
-

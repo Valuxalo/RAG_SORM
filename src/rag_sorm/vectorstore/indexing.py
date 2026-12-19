@@ -1,11 +1,10 @@
 import uuid
-from tqdm import tqdm
 
 from qdrant_client.models import FieldCondition, Filter, MatchValue, PointStruct
+from tqdm import tqdm
+
 from rag_sorm.config import settings
 from rag_sorm.embeddings.model import get_embedding_model
-from rag_sorm.vectorstore.client import get_qdrant_client
-from rag_sorm.vectorstore.collection import create_collection
 
 
 def index_chunks(chunks, client, batch_size=32):
@@ -45,7 +44,6 @@ def index_chunks(chunks, client, batch_size=32):
 
 
 def document_exists(client, document_id: str) -> bool:
-
     records, _ = client.scroll(
         collection_name=settings.collection_name,
         scroll_filter=Filter(

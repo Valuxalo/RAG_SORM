@@ -1,17 +1,16 @@
-import re
-from rag_sorm.ingestion.loaders import load_documents, load_pdf
-from rag_sorm.ingestion.cleaner import clean_text, parse_points
-from rag_sorm.ingestion.chunker import build_chunks
-from rag_sorm.config import settings
-from rag_sorm.vectorstore.client import get_qdrant_client
 from qdrant_client.models import (
     FieldCondition,
     Filter,
     MatchValue,
 )
-from collections import Counter
 
-filename = '86.pdf'
+from rag_sorm.config import settings
+from rag_sorm.ingestion.chunker import build_chunks
+from rag_sorm.ingestion.cleaner import clean_text, parse_points
+from rag_sorm.ingestion.loaders import load_pdf
+from rag_sorm.vectorstore.client import get_qdrant_client
+
+filename = "86.pdf"
 directory = settings.documents_dir / filename
 documents = load_pdf(directory)
 
@@ -36,11 +35,11 @@ for i, p in enumerate(points):
 #     print(p["point"], p["section"], repr(p["text"]))
 number = 86
 doc_meta = {
-            "title": f"Приказ № {number}",
-            "order_number": int(number),
-            "document_id": f"prikaz_{number}",
-            "source": filename,
-        }
+    "title": f"Приказ № {number}",
+    "order_number": int(number),
+    "document_id": f"prikaz_{number}",
+    "source": filename,
+}
 
 chunks = build_chunks(points, doc_meta)
 
@@ -54,16 +53,20 @@ print("потеряно:", sorted(set(point_nums) - set(chunk_nums)))
 # for i, c in enumerate(chunks):
 #     nums = re.findall(r"(?m)^(\d+(?:\.\d+)+)\.?\s", c["text"])
 #     print(i, len(c["text"]), c["meta"]["section"], c["meta"]["part"], c["meta"]["parts_total"], nums)
-print("="*80)
+print("=" * 80)
 for i in range(len(chunks)):
     print(i, repr(chunks[i]["text"][:200]))
 
 client = get_qdrant_client()
 print("чанков в коде:", len(chunks))
-print("точек в коллекции для этого приказа:",
-     client.count(settings.collection_name, count_filter=Filter(must=[
-          FieldCondition(key="document_id", match=MatchValue(value=f"prikaz_{number}"))
-      ]), exact=True).count)
+print(
+    "точек в коллекции для этого приказа:",
+    client.count(
+        settings.collection_name,
+        count_filter=Filter(must=[FieldCondition(key="document_id", match=MatchValue(value=f"prikaz_{number}"))]),
+        exact=True,
+    ).count,
+)
 
 keys = [f"{c['meta']['document_id']}:{c['meta']['section']}:{c['meta']['points']}:{c['meta']['part']}" for c in chunks]
 print(len(keys), len(set(keys)))

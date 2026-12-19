@@ -1,5 +1,6 @@
 import requests
-from rag_sorm.config import YANDEX_FOLDER_ID, YANDEX_API_KEY
+
+from rag_sorm.config import YANDEX_API_KEY, YANDEX_FOLDER_ID
 
 URL = "https://ai.api.cloud.yandex.net/foundationModels/v1/completion"
 URL = "https://llm.api.cloud.yandex.net/foundationModels/v1/completion"
@@ -25,11 +26,10 @@ payload = {
 
 try:
     resp = requests.post(URL, headers=headers, json=payload)
-    
+
     print(resp.status_code)
     print(resp.text)
 
 except requests.exceptions.HTTPError as e:
     print(e.response.status_code)
-    print(e.response.text)   # здесь будет конкретная причина
-
+    print(e.response.text)  # здесь будет конкретная причина

@@ -7,24 +7,24 @@
     python eval_retrieval.py --answers             # дополнительно сгенерировать ответы
 Останови pipeline.py перед запуском: локальный Qdrant блокирует папку.
 """
+
 import argparse
 import json
 import re
 import statistics
 
 from rag_sorm.config import settings
-from rag_sorm.retrieval.search import search_chunks
-from rag_sorm.retrieval.reranker import Reranker
 from rag_sorm.generation.yandex import ask_yandexgpt
+from rag_sorm.retrieval.reranker import Reranker
+from rag_sorm.retrieval.search import search_chunks
 
 KS = (1, 3, 5, 10)
 REFUSAL = "ответ не найден"
 
 
 def extract_order_number(question: str):
-    m = (
-        re.search(r"приказ\w*\s*(?:№|N)?\s*(\d+)", question, re.I)
-        or re.search(r"(\d+)\s*-?\s*(?:м|го|й)?\s*приказ", question, re.I)
+    m = re.search(r"приказ\w*\s*(?:№|N)?\s*(\d+)", question, re.I) or re.search(
+        r"(\d+)\s*-?\s*(?:м|го|й)?\s*приказ", question, re.I
     )
     return int(m.group(1)) if m else None
 
@@ -38,9 +38,7 @@ def point_in_text(p: str, text: str) -> bool:
     p = norm(p)
     if "." not in p:  # пункт верхнего уровня: только в начале строки
         return bool(re.search(rf"(?m)^\s*{re.escape(p)}\.\s", text))
-    return bool(
-        re.search(rf"(?<![\d.]){re.escape(p)}(?:\s?\.)?(?!\d)(?=\s|$)", text)
-    )
+    return bool(re.search(rf"(?<![\d.]){re.escape(p)}(?:\s?\.)?(?!\d)(?=\s|$)", text))
 
 
 def section_ok(chunk, section) -> bool:
@@ -80,6 +78,7 @@ def metrics_for(ranked, q, loose):
         cov[k] = len(s & expected) / len(expected)
     return first, cov
 
+
 def metrics_by_keywords(ranked, q, min_share=0.5):
     kws = {k for k in q["keywords"]}
     first, seen, per_rank = None, set(), []
@@ -98,6 +97,7 @@ def metrics_by_keywords(ranked, q, min_share=0.5):
         cov[k] = len(s) / len(kws)
     return first, cov
 
+
 def summarize(name, rows):
     pos = [r for r in rows if r["first"] is not None or r["expected"]]
     n = len(pos)
@@ -109,8 +109,10 @@ def summarize(name, rows):
     mrr = statistics.mean(1 / r["first"] if r["first"] else 0 for r in pos)
     print(f"  MRR   {mrr:.3f}")
 
+
 def _n(s: str) -> str:
     return re.sub(r"\s+", " ", s.lower().replace("ё", "е"))
+
 
 def keywords_found(chunk, q) -> set[str]:
     kws = q.get("keywords") or []
@@ -123,8 +125,7 @@ def main():
     ap.add_argument("--file", default="tests/test_questions.json")
     ap.add_argument("--no-filter", action="store_true")
     ap.add_argument("--match", choices=["points", "content", "either"], default="points")
-    ap.add_argument("--loose", action="store_true",
-                    help="засчитывать совпадение по пункту верхнего уровня")
+    ap.add_argument("--loose", action="store_true", help="засчитывать совпадение по пункту верхнего уровня")
     ap.add_argument("--answers", action="store_true", help="генерировать ответы")
     ap.add_argument("--out", default="tests/eval_results.json")
     args = ap.parse_args()
@@ -150,12 +151,8 @@ def main():
         order = q.get("order")
         doc_id = None if args.no_filter or not order else f"prikaz_{order}"
 
-        chunks = search_chunks(
-            question=q["question"], top_k=settings.retrieval_top_k, document_id=doc_id
-        )
-        ranked = reranker.rerank(
-            query=q["question"], chunks=chunks, top_k=len(chunks)
-        ) if chunks else []
+        chunks = search_chunks(question=q["question"], top_k=settings.retrieval_top_k, document_id=doc_id)
+        ranked = reranker.rerank(query=q["question"], chunks=chunks, top_k=len(chunks)) if chunks else []
 
         rec = {
             "id": q["id"],
@@ -164,17 +161,17 @@ def main():
             "top_rerank_score": ranked[0]["rerank_score"] if ranked else None,
         }
         rec["top_chunks"] = [
-                    {
-                        "rank": i,
-                        "document_id": c["meta"].get("document_id"),
-                        "section": c["meta"].get("section"),
-                        "points": c["meta"].get("points"),
-                        "part": c["meta"].get("part"),
-                        "rerank_score": c.get("rerank_score"),
-                        "text": c["text"],
-                    }
-                    for i, c in enumerate(ranked[:5], 1)
-                ]
+            {
+                "rank": i,
+                "document_id": c["meta"].get("document_id"),
+                "section": c["meta"].get("section"),
+                "points": c["meta"].get("points"),
+                "part": c["meta"].get("part"),
+                "rerank_score": c.get("rerank_score"),
+                "text": c["text"],
+            }
+            for i, c in enumerate(ranked[:5], 1)
+        ]
         if is_neg:
             negatives.append(rec)
         else:
@@ -183,8 +180,10 @@ def main():
             before.append({"expected": True, "first": f1, "cov": c1})
             after.append({"expected": True, "first": f2, "cov": c2})
             rec.update(rank_before=f1, rank_after=f2)
-            print(f"[{q['id']:>2}] до: {f1 or '-':>3}  после: {f2 or '-':>3}  "
-                  f"extractor={'ok' if rec['extractor_ok'] else 'FAIL'}  {q['question'][:60]}")
+            print(
+                f"[{q['id']:>2}] до: {f1 or '-':>3}  после: {f2 or '-':>3}  "
+                f"extractor={'ok' if rec['extractor_ok'] else 'FAIL'}  {q['question'][:60]}"
+            )
 
         if args.answers:
             ans = ask_yandexgpt(q["question"], ranked[: settings.reranker_top_k])

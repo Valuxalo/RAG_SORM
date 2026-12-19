@@ -2,7 +2,6 @@ from rag_sorm.ingestion.pipeline import ingest_documents
 
 
 def main():
-
     result = ingest_documents()
 
     print("Индексация завершена!")

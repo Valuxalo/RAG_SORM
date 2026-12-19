@@ -1,10 +1,13 @@
-import csv, statistics
+import csv
+import statistics
 
 rows = list(csv.DictReader(open("review.csv", encoding="utf-8-sig"), delimiter=";"))
+
 
 def num(x):
     x = (x or "").replace(",", ".").strip()
     return float(x) if x else None
+
 
 correct = [num(r["correct"]) for r in rows if num(r["correct"]) is not None]
 grounded = [num(r["grounded"]) for r in rows if num(r["grounded"]) is not None]

@@ -1,8 +1,5 @@
-from rag_sorm.retrieval.pipeline import retrieve
-from rag_sorm.retrieval.context import build_context
-from rag_sorm.generation.yandex import ask_yandexgpt
 from rag_sorm.retrieval.search import search_chunks
-from collections import Counter
+
 # question = "Команда информации о кодах соединений в 86 приказе."
 
 # history = []

@@ -23,6 +23,7 @@ APPENDIX = re.compile(r"^[ \t]*(?:Приложение|ПРИЛОЖЕНИЕ)[ \t
 
 PUNKT_MULTI = re.compile(r"^[ \t\xa0]*(\d+(?:\.\d+)*)\.?[ \t\xa0]+(?=\S)")
 
+
 def clean_text(text: str) -> str:
     # 1. Неразрывные пробелы и мягкие переносы
     text = text.replace("\xa0", " ").replace("\u00ad", "")
@@ -38,7 +39,7 @@ def clean_text(text: str) -> str:
     text = re.sub(r"(?<=[а-яёa-z])-\n(?=[а-яёa-z])", "", text)
 
     text = re.sub(r"(?<=[.;:])[ \t]+(?=\d+(?:\.\d+)+\.?[ \t]+[А-ЯЁ])", "\n", text)
-    
+
     # перенос строки перед пунктом
     text = re.sub(r"(?<=[.;:])[ \t]+(?=\d{1,3}\.[ \t]+[А-ЯЁ])", "\n", text)
 
@@ -58,13 +59,7 @@ def clean_text(text: str) -> str:
             result.append("")  # граница абзаца
         elif not result or result[-1] == "":
             result.append(line)  # начало абзаца
-        elif (
-            PUNKT.match(line)
-            or SUBPOINT.match(line)
-            or LIST_ITEM.match(line)
-            or APPENDIX.match(line)
-            or line.startswith("|")
-        ):
+        elif PUNKT.match(line) or SUBPOINT.match(line) or LIST_ITEM.match(line) or APPENDIX.match(line) or line.startswith("|"):
             result.append(line)  # пункт, подпункт, раздел или строка таблицы
         elif result[-1].startswith("|"):
             result.append(line)  # текст после таблицы
@@ -101,5 +96,3 @@ def parse_points(text):
         elif current is not None:
             current["text"] += "\n" + line
     return points
-
-

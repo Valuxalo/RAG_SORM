@@ -123,14 +123,14 @@ Langfuse: на каждом этапе логируются запрос, най
 
 ### Этапы разработки:
 
-1. **Ingestion**	Загрузка, обработка, чанкинг и индексация документов	
-2. **Retrieval**	Поиск в Qdrant	
-3. **Reranking**	Переранжирование найденных чанков	
-4. **Context** Builder	Формирование контекста для LLM	
-5. **Generation**	Генерация ответа через YandexGPT	
-6. **Memory**	История диалога через LangGraph и PostgreSQL	
-7. **Observability**	Трассировка через Langfuse	
-8. **Evaluation**	Оценка качества Retrieval и RAG	
+1. **Ingestion**	Загрузка, обработка, чанкинг и индексация документов
+2. **Retrieval**	Поиск в Qdrant
+3. **Reranking**	Переранжирование найденных чанков
+4. **Context** Builder	Формирование контекста для LLM
+5. **Generation**	Генерация ответа через YandexGPT
+6. **Memory**	История диалога через LangGraph и PostgreSQL
+7. **Observability**	Трассировка через Langfuse
+8. **Evaluation**	Оценка качества Retrieval и RAG
 
 # Оценка качества
 

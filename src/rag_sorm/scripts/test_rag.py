@@ -7,7 +7,6 @@ from rag_sorm.observability.langfuse import get_langfuse
 
 
 def main():
-
     thread_id = "test_dialog_001"
 
     with create_rag_graph() as graph:

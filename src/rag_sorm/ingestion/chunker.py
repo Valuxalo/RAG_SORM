@@ -1,4 +1,5 @@
 import re
+
 # def split_long_point(point, max_chars):
 #     lines = point["text"].split("\n")
 #     first, rest = lines[0], lines[1:]
@@ -19,10 +20,11 @@ import re
 #         parts.append("\n".join(([intro] if intro else []) + cur))
 #     return parts or [point["text"]]
 
-SUBPOINT_SPLIT = re.compile(r"(?m)^(?=\d+(?:\.\d+)+\.?\s)")   # граница перед 2.2.15.
+SUBPOINT_SPLIT = re.compile(r"(?m)^(?=\d+(?:\.\d+)+\.?\s)")  # граница перед 2.2.15.
 SENTENCE_SPLIT = re.compile(r"(?<=[.;:!?])\s+")
 HEADING = re.compile(r"^\d+(?:\.\d+)+\.?\s[^\n]{0,120}\.$")
 TITLE = re.compile(r"^\d+(?:\.\d+)+\.?\s[^.\n]{0,150}\.")
+
 
 def with_title(block, parts):
     m = TITLE.match(block)
@@ -31,17 +33,20 @@ def with_title(block, parts):
     title = m.group(0)
     return [parts[0]] + [f"{title} (продолжение)\n{p}" for p in parts[1:]]
 
+
 def _hard_split(text: str, max_chars: int) -> list[str]:
     """Режет по предложениям, а при их нехватке по длине."""
     out, cur = [], ""
     for s in SENTENCE_SPLIT.split(text):
-        while len(s) > max_chars:                 # одно «предложение» слишком длинное
+        while len(s) > max_chars:  # одно «предложение» слишком длинное
             if cur:
-                out.append(cur); cur = ""
+                out.append(cur)
+                cur = ""
             out.append(s[:max_chars])
             s = s[max_chars:]
         if cur and len(cur) + len(s) + 1 > max_chars:
-            out.append(cur); cur = s
+            out.append(cur)
+            cur = s
         else:
             cur = f"{cur} {s}".strip()
     if cur:
@@ -79,7 +84,7 @@ def split_long_point(point, max_chars):
             continue
 
         m = TITLE.match(b)
-        reserve = (len(m.group(0)) + 20) if m else 0     # место под заголовок продолжения
+        reserve = (len(m.group(0)) + 20) if m else 0  # место под заголовок продолжения
         parts_b = _hard_split(b, limit - reserve)
         pieces.extend(with_title(b, parts_b))
 
@@ -87,7 +92,8 @@ def split_long_point(point, max_chars):
     parts, cur = [], ""
     for p in pieces:
         if cur and len(cur) + len(p) + 1 > limit:
-            parts.append(cur); cur = p
+            parts.append(cur)
+            cur = p
         else:
             cur = f"{cur}\n{p}".strip()
     if cur:

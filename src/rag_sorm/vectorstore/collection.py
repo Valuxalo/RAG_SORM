@@ -2,7 +2,6 @@ from qdrant_client.models import Distance, VectorParams
 
 from rag_sorm.config import settings
 from rag_sorm.embeddings.model import get_embedding_dimension
-from rag_sorm.vectorstore.client import get_qdrant_client
 
 
 def create_collection(client):

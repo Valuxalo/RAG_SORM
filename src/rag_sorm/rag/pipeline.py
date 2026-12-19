@@ -1,3 +1,6 @@
+import re
+import uuid
+
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.runnables import RunnableConfig
 from langfuse import propagate_attributes
@@ -11,15 +14,13 @@ from rag_sorm.retrieval.query_rewriter import build_search_query
 from rag_sorm.retrieval.reranker import Reranker
 from rag_sorm.retrieval.search import search_chunks
 
-import uuid
-import re
 
 def extract_order_number(question: str) -> int | None:
-    m = (
-        re.search(r"приказ\w*\s*(?:№|N)?\s*(\d+)", question, re.I)
-        or re.search(r"(\d+)\s*-?\s*(?:м|го|й)?\s*приказ", question, re.I)
+    m = re.search(r"приказ\w*\s*(?:№|N)?\s*(\d+)", question, re.I) or re.search(
+        r"(\d+)\s*-?\s*(?:м|го|й)?\s*приказ", question, re.I
     )
     return int(m.group(1)) if m else None
+
 
 def build_context(chunks):
     parts = []
@@ -29,8 +30,8 @@ def build_context(chunks):
         parts.append(f"{head}\n{c['text']}")
     return "\n\n".join(parts)
 
-def build_rag_graph(checkpointer):
 
+def build_rag_graph(checkpointer):
     langfuse = get_langfuse()
 
     # Загружаем reranker один раз при создании графа
@@ -40,7 +41,6 @@ def build_rag_graph(checkpointer):
         state: MessagesState,
         config: RunnableConfig,
     ):
-
         messages = state["messages"]
 
         # Текущий вопрос
@@ -65,7 +65,7 @@ def build_rag_graph(checkpointer):
 
             if role == "assistant" and "ответ не найден" in content:
                 continue
-            
+
             history.append(
                 {
                     "role": role,
@@ -141,7 +141,7 @@ def build_rag_graph(checkpointer):
                 # ==================================
                 order_number = extract_order_number(question)
                 document_id = f"prikaz_{order_number}" if order_number else None
-                
+
                 with langfuse.start_as_current_observation(
                     as_type="retriever",
                     name="qdrant-retrieval",

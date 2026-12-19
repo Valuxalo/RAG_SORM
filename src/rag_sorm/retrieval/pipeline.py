@@ -1,6 +1,7 @@
 from rag_sorm.retrieval.query_rewriter import build_search_query
-from rag_sorm.retrieval.search import search_chunks
 from rag_sorm.retrieval.reranker import Reranker
+from rag_sorm.retrieval.search import search_chunks
+
 
 def retrieve(
     question: str,

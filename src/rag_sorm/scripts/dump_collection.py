@@ -2,6 +2,7 @@ import argparse
 import json
 
 from qdrant_client import QdrantClient
+
 from rag_sorm.config import settings
 
 
