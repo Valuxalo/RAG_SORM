@@ -1,0 +1,13 @@
+.venv
+.git
+.gitignore
+.env
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+qdrant_data
+data
+tests/eval_*.json
+review.csv
+run.log

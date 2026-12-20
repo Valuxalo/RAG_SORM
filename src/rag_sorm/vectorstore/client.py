@@ -9,8 +9,4 @@ from rag_sorm.config import settings
 def get_qdrant_client() -> QdrantClient:
     """Создаёт и возвращает клиент Qdrant."""
 
-    return QdrantClient(
-        #        url=QDRANT_URL,
-        #        api_key=QDRANT_API_KEY,
-        path=str(settings.qdrant_path)
-    )
+    return QdrantClient(path=str(settings.qdrant_path))

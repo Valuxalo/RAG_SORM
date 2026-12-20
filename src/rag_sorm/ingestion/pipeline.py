@@ -32,7 +32,7 @@ def ingest_documents(
         points = parse_points(text)
 
         number, extension = filename.rsplit(".", maxsplit=1)
-        # number = Path(filename).stem.strip()
+        number = number.strip()
 
         doc_meta = {
             "title": f"Приказ № {number}",

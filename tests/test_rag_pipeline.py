@@ -124,6 +124,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--file", default="tests/test_questions.json")
     ap.add_argument("--no-filter", action="store_true")
+    ap.add_argument("--ids", help="id вопросов через запятую")
     ap.add_argument("--match", choices=["points", "content", "either"], default="points")
     ap.add_argument("--loose", action="store_true", help="засчитывать совпадение по пункту верхнего уровня")
     ap.add_argument("--answers", action="store_true", help="генерировать ответы")
@@ -142,6 +143,10 @@ def main():
 
     with open(args.file, encoding="utf-8") as f:
         questions = json.load(f)
+
+    if args.ids:
+        wanted = set(args.ids.split(","))
+        questions = [q for q in questions if str(q["id"]) in wanted]
 
     reranker = Reranker()
     before, after, negatives, details = [], [], [], []

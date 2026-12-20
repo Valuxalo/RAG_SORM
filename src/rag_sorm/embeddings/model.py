@@ -2,14 +2,14 @@ from functools import lru_cache
 
 from sentence_transformers import SentenceTransformer
 
-from rag_sorm.config import settings
+from rag_sorm.config import HF_TOKEN, settings
 
 
 @lru_cache(maxsize=1)
 def get_embedding_model() -> SentenceTransformer:
     """Загружает embedding-модель."""
 
-    model = SentenceTransformer(settings.embedding_model)
+    model = SentenceTransformer(settings.embedding_model, token=HF_TOKEN, device="cpu")
     model.max_seq_length = settings.embedding_max_seq_length
 
     return model

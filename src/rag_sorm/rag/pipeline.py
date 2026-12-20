@@ -140,6 +140,16 @@ def build_rag_graph(checkpointer):
                 # 3. RETRIEVAL
                 # ==================================
                 order_number = extract_order_number(question)
+                order_source = "question" if order_number else None
+
+                if order_number is None:
+                    for m in reversed(history):
+                        if m["role"] == "user":
+                            order_number = extract_order_number(m["content"])
+                            if order_number:
+                                order_source = "history"
+                                break
+
                 document_id = f"prikaz_{order_number}" if order_number else None
 
                 with langfuse.start_as_current_observation(
@@ -148,6 +158,8 @@ def build_rag_graph(checkpointer):
                     input={
                         "query": search_query,
                         "top_k": settings.retrieval_top_k,
+                        "document_id": document_id,
+                        "order_source": order_source,
                     },
                 ) as retrieval_span:
                     chunks = search_chunks(
@@ -240,8 +252,18 @@ def build_rag_graph(checkpointer):
                         "reranked_chunks": len(ranked_chunks),
                     }
                 )
+                sources = [
+                    {
+                        "title": c["meta"].get("title"),
+                        "section": c["meta"].get("section"),
+                        "points": c["meta"].get("points"),
+                        "rerank_score": round(float(c.get("rerank_score", 0)), 3),
+                        "text": c["text"],
+                    }
+                    for c in ranked_chunks
+                ]
 
-        return {"messages": [AIMessage(content=response)]}
+        return {"messages": [AIMessage(content=response, additional_kwargs={"sources": sources})]}
 
     builder = StateGraph(MessagesState)
 

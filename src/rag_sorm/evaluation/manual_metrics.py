@@ -1,7 +1,7 @@
 import csv
 import statistics
 
-rows = list(csv.DictReader(open("review.csv", encoding="utf-8-sig"), delimiter=";"))
+rows = list(csv.DictReader(open("evaluation/review.csv", encoding="utf-8-sig"), delimiter=";"))
 
 
 def num(x):

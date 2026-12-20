@@ -1,8 +1,8 @@
 import csv
 import json
 
-res = json.load(open("eval_results.json", encoding="utf-8"))
-with open("review.csv", "w", encoding="utf-8-sig", newline="") as f:
+res = json.load(open("src/rag_sorm/evaluation/eval_645.json", encoding="utf-8"))
+with open("src/rag_sorm/evaluation/review_645.csv", "w", encoding="utf-8-sig", newline="") as f:
     w = csv.writer(f, delimiter=";")
     w.writerow(
         [

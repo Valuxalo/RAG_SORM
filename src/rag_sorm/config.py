@@ -16,6 +16,7 @@ POSTGRES_URI = os.getenv("POSTGRES_URI")
 LANGFUSE_PUBLIC_KEY = os.getenv("LANGFUSE_PUBLIC_KEY")
 LANGFUSE_SECRET_KEY = os.getenv("LANGFUSE_SECRET_KEY")
 LANGFUSE_BASE_URL = os.getenv("LANGFUSE_BASE_URL")
+HF_TOKEN = os.getenv("HF_TOKEN")
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
